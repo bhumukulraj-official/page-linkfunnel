@@ -9,11 +9,13 @@ Current description: proposed LinkFunnel pilot for Instagram Creator
 |---|---|---|---|
 | M1 — scope feasibility | F1 inputs, sample data, access/permissions and provider sandbox success | Owner approves bounded scope and baseline fixtures | pending |
 | M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections | pending |
-| M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance | pending |
+| M3 — handover | Acceptance tests, repository/export, deployment instructions, payment/grant and restore evidence | Named signatory records final acceptance | pending |
 
 ## Go / no-go
-- Stripe account eligibility must be confirmed or re-quote a supported provider.
-- No public source-file URLs.
+- Provider account eligibility must be confirmed or a supported provider re-quoted. No card data touches the app.
+- No public source-file URLs. Only an operator-verified purchase receives a private, expiring grant.
+- Unverified, mismatched, refunded or charged-back purchases receive no active download.
+- Automatic webhook entitlement and the five-product catalog are not part of this pilot.
 
 ## Fill in after completion
 - Repository URL:

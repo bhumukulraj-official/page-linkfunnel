@@ -1,39 +1,49 @@
 # Architecture — LinkFunnel
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹26,000 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Explicit decisions are in `ADR.md`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹26,000 envelope realistic. The list originally suggests: `Next.js, Stripe, Supabase, Cloudinary`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → page, product, purchase → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with one provider-hosted checkout link and private file storage.** Modules: creator identity/page builder → one product/private source file → provider-hosted checkout → purchase record/pending verification → operator verification → private expiring download grant → audit/error handling. Every mutation passes server-side validation and creator-scope authorization.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: draft page/product → published public page → provider checkout → operator records provider reference → operator verifies status/amount/currency → approved grant → private expiring download. Payment verification and grant approval are manual operator actions; no payment webhook or automatic entitlement exists. A failed grant leaves visible retryable state and never a public file.
 
-## Conceptual data model
-- `Page(slug,theme,published)`
-- `Product(pageId,pricePaise,objectKey)`
-- `Purchase(productId,email,status)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Page(id,businessId,slug,theme,links,status,publishedVersion)` — Creator read/write; Public read published only; Worker read.
+- `Product(id,pageId,title,description,priceMinor,currency,sourceObjectKey,fileMeta,status)` — Creator read/write; Public read published product fields only; Worker read for approved grant. Exactly one active product.
+- `Purchase(id,productId,buyerEmail,providerReference,amountMinor,currency,status,verifiedBy,verifiedAt,refundState)` — Creator read/write/verify; Buyer read only own issued grant status if exposed; Worker read.
+- `DownloadGrant(id,purchaseId,tokenHash,expiresAt,issuedBy,revokedAt,status)` — Creator read/issue/revoke; Buyer access only with valid token; Worker create after operator approval.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Creator read; service append. Redact tokens and buyer/payment details.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Foreign keys prevent cross-creator/product/purchase/grant relationships. Price is integer minor units with currency. Source files and grant tokens are private; exact indexes/retention are implemented after LF-01 to LF-05 close.
 
 ## State flow and invariants
+
 `draft → published → purchased → download_available → expired`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Valid publish: `draft → published`; edits create a new draft and leave the live page unchanged until republished.
+- Buyer uses provider checkout and operator records the provider reference: `published → purchased` in `pending_verification`.
+- Operator verifies payment and approves issue: `purchased → download_available`; unverified/mismatched/refunded/charged-back purchases remain blocked.
+- Expiry or operator revocation: `download_available → expired`; access is denied and audited.
+- Reissuing creates a new grant under the approved rule and never exposes the source file publicly.
+
+Reject buyer-initiated verification, unapproved grants and actions that do not apply to the current state. Use version/transaction guards on purchase/grant mutations. A failed grant preserves retryable state and visible evidence. No preview or public page issues a download.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-creator scope. Every page, product, purchase and grant query checks creator ownership; public routes expose only published page/product/checkout fields.
+- Use maintained creator/operator auth with secure sessions. Worker cannot verify payment or issue a grant without operator approval. Buyers have no account/list access.
+- Store the source file privately with authorized access only. Generate random grant tokens, store only hashes, scope to one purchase/file and enforce short expiry/revocation.
+- Validate URLs, slug, price/currency, file type/size, provider reference and buyer email; parameterize database access and rate-limit public entry points.
+- Record audit entries for publish, purchase verification, grant issue/access/revoke and denied attempts; redact tokens and buyer/payment details from logs.
+- Use provider test mode and synthetic buyers until production approval. Agree retention/backup and refund handling before real sales.
 
 ## Product-specific safety / design decisions
-- Stripe account eligibility must be confirmed or re-quote a supported provider.
-- No public source-file URLs.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Provider-hosted checkout only; the app does not collect card data.
+- No public source-file URLs. Only an operator-verified purchase receives a private, expiring grant.
+- Unverified/mismatched/refunded/charged-back purchases receive no active download.
+- Automatic webhook entitlement and the five-product catalog are later-phase decisions.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `ADR.md`.

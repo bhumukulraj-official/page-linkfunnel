@@ -25,11 +25,17 @@ Quote line items on the studio API use rupees.
 - Payments are separate from the M1–M3 delivery gates.
 
 ## Left out of this price
-Full storefront builder, marketplace, subscriptions, piracy prevention guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
+Five-product catalog, automatic webhook-verified entitlement/delivery, full storefront builder, marketplace, subscriptions and piracy-prevention guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| LF-01 payment provider/hosted checkout/payment link/eligibility | Client creator + provider | Open — blocker | M1; blocks checkout |
+| LF-02 product file/type/size/price/currency/page content | Client creator | Open — blocker | M1; blocks product/checkout |
+| LF-03 manual payment verification evidence/reference/verifier | Client creator | Open — blocker | M1; blocks verification/download |
+| LF-04 private download expiry/reissue/revoke/buyer recovery | Client creator + Studio lead | Open — blocker | M1; blocks download |
+| LF-05 refund/chargeback handling and access revocation | Client creator | Open — blocker | M2; blocks download acceptance |
+| LF-07 acceptance signatory and product/payment/download fixtures | Client creator | Open — blocker | M2/M3; blocks acceptance |
+| LF-06 one product plus manual verified delivery at ₹26,000; five-product catalog and automatic webhook entitlement are later | Studio lead + Client creator | Resolved for this pilot | Written in PRD/SCOPE/architecture |
+| LF-08 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

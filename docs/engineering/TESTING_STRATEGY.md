@@ -1,32 +1,36 @@
 # Testing and acceptance — LinkFunnel
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use an approved test product, provider test checkout and synthetic buyer. Every case needs fixture, environment, provider mode, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Create one creator bio page with ordered links | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | List up to five downloadable digital products | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Use approved hosted checkout | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Deliver expiring private download links after verified payment | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `draft → published → purchased → download_available → expired` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one page cannot corrupt related product records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- Stripe account eligibility must be confirmed or re-quote a supported provider.
-- No public source-file URLs.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| LF-F1-P / LF-F1-F | Create bio page | **Pass:** valid profile, theme and ordered http/https links publish to the safe slug and render publicly. | **Fail:** invalid URL scheme, over-limit links, unsafe slug or publish failure leaves the prior live page unchanged; buyer/worker cannot edit; cross-creator access is denied. |
+| LF-F2-P / LF-F2-F | Add one product | **Pass:** one approved product with minor-unit price/currency and a private source file is linked to the page; no public source URL exists. | **Fail:** second active product, invalid price/currency, disallowed/oversize file or failed private upload leaves the product unavailable; buyer/worker cannot upload/replace; cross-creator access is denied. |
+| LF-F3-P / LF-F3-F | Provider-hosted checkout | **Pass:** the buy action opens the approved provider link with the correct amount/currency and the operator records a pending purchase/provider reference. | **Fail:** unapproved provider, mismatched amount/currency or unavailable provider creates no verified purchase and no download; buyer cannot mark paid; no card data touches the app. |
+| LF-F4-P / LF-F4-F | Verify/issue private download | **Pass:** the operator verifies provider status/amount/currency and approves one private expiring grant; the buyer downloads the correct file and issue/access is audited. | **Fail:** unverified, mismatched, refunded or charged-back purchase receives no active grant; expired/revoked/other-buyer tokens are denied; worker cannot verify; failed grant generation is retryable without public URL. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## State, payment and expiry checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including pending verification, blocked refund/chargeback, expiry/revocation and reissue.
+- Confirm the app never receives card data and that provider reference/amount/currency mismatch cannot be verified.
+- Test token expiry, token scope to one purchase/file, revocation after refund/chargeback and the approved buyer recovery path.
+- Verify reissue creates a new audited grant under the approved rule and does not expose the private source key.
+
+## Security and operational checks
+
+- Public sees only the published page/product/checkout; buyer cannot list purchases or access another buyer's file; anonymous source-file access is denied.
+- Source file is private, type/size checked and absent from public URLs/logs; grant tokens are random, hashed at rest and short-lived.
+- Staging smoke, backup restore and one representative page/product/purchase/grant verification are recorded before M3. Provider test versus live evidence is labelled.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, unpaid-access or data-loss defect is accepted. The business owner approves F1–F4, provider/verification/expiry/refund policy and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, provider mode, result, timestamp and reviewer |
+| Payment evidence | Provider reference, amount/currency, operator verification and refund/chargeback outcome |
+| Delivery evidence | Grant ID, expiry/revocation, private-access result and sanitized audit record |
+| Handover | Accepted limitations, storage/retention owner and client signatory |
