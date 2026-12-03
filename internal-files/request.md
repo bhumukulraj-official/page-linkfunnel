@@ -23,8 +23,8 @@ Link-in-bio with digital product checkout (like Stan Store).
 - **F4:** Deliver expiring private download links after verified payment.
 
 ## Budget the request would carry
-- Proposed: ₹6,500
-- Same amount in paise for `POST /requests`: 650000
+- Proposed: ₹26,000
+- Same amount in paise for `POST /requests`: 2600000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

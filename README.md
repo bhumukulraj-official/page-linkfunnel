@@ -1,6 +1,6 @@
 # LinkFunnel - Bio Link + Store
 
-- Provisional development budget: **₹6,500** (micro-tool pilot); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹26,000** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: Instagram Creator. This describes a target persona, not a verified customer.
 - Original concept: Link-in-bio with digital product checkout (like Stan Store).
 - This pack narrows the original promise to an affordable pilot. Original stack suggestions are not mandatory architecture decisions.

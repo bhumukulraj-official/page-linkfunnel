@@ -1,6 +1,6 @@
 # Product requirements — LinkFunnel
 
-Status: approved for build. Budget envelope: ₹6,500.
+Status: approved for build. Budget envelope: ₹26,000.
 
 ## Business problem
 Creators lose sales linking to many apps. The original business claims are supplied assumptions, not independently validated market statistics.
