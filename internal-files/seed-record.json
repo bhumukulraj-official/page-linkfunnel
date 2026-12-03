@@ -1,0 +1,128 @@
+{
+  "repoName": "page-linkfunnel",
+  "lane": "page",
+  "productName": "LinkFunnel",
+  "displayTitle": "LinkFunnel - Bio Link + Store",
+  "sourceFolder": "nestlancer-documentation/projects/21-linkfunnel",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "LinkFunnel - Bio Link + Store",
+    "description": "Creators lose sales linking to many apps. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Link-in-bio with digital product checkout (like Stan Store).",
+    "intendedBuyer": "Instagram Creator",
+    "clientAccount": null,
+    "category": "marketing",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 6500,
+      "proposedPaise": 650000,
+      "minPaise": 650000,
+      "maxPaise": 650000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Create one creator bio page with ordered links.",
+      "F2: List up to five downloadable digital products.",
+      "F3: Use approved hosted checkout.",
+      "F4: Deliver expiring private download links after verified payment."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 6500,
+    "totalPaise": 650000,
+    "pilotLabel": "micro-tool pilot",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 1300,
+        "unitPricePaise": 130000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 3575,
+        "unitPricePaise": 357500
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 975,
+        "unitPricePaise": 97500
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 650,
+        "unitPricePaise": 65000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 3250,
+        "paise": 325000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 3250,
+        "paise": 325000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Full storefront builder, marketplace, subscriptions, piracy prevention guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed LinkFunnel pilot for Instagram Creator",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Stripe account eligibility must be confirmed or re-quote a supported provider.",
+      "No public source-file URLs."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
